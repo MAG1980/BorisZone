@@ -14,7 +14,7 @@ interface Props {
   onShowHint?: (ps: Ps, e: MouseEvent) => void
 }
 
-/** Колонка одного РЭС: заголовок и зона для перетаскивания подстанций. Ширину задаёт grid-контейнер в GameBoard: на мобильных (<768px) 3 колонки в ряд, на ≥768px — 2 колонки шириной до 460px, поэтому собственных ограничений по ширине у колонки нет. Высота — по строке сетки: от 768px колонка растягивается до высоты соседа по строке (выравнивание по умолчанию, align-items: stretch), поэтому в ряду нет «рваного» низа; белую зону дропа забирает остаток высоты (grow), и она держит минимум в один чип (md:min-h-[70px]), чтобы даже пустое РЭС можно было принять подстанцию. Отступ колонки — p-2 (на десктопе — p-3), а колонка не выпускает содержимое за свои границы, поэтому все РЭС зоны видны одновременно. Минимальная высота колонки совпадает с высотой чипа PsItem: min-h-[48px] до 768px и min-h-[70px] на десктопе; название РЭС полностью помещается внутрь колонки. */
+/** Колонка одного РЭС: заголовок и зона для перетаскивания подстанций. Ширину задаёт grid-контейнер в GameBoard: на мобильных (<768px) 3 колонки в ряд, на ≥768px — 2 колонки шириной до 460px, поэтому собственных ограничений по ширине у колонки нет. Высота — по строке сетки: от 768px колонка растягивается до высоты соседа по строке (выравнивание по умолчанию, align-items: stretch), поэтому в ряду нет «рваного» низа; белую зону дропа забирает остаток высоты (grow), и она держит минимум в один чип (md:min-h-[78px] — высота чипа PsItem 70px плюс отступ p-1 сверху и снизу), чтобы даже пустое РЭС можно было принять подстанцию. Пустая зона дропа показывает подсказку «Перетащите сюда нужные ПС»: цвет текста задан явно (text-slate-400), потому что grid-контейнер в GameBoard красит текст в белый и на белой зоне дропа он иначе не виден. Отступ колонки — p-2 (на десктопе — p-3), а колонка не выпускает содержимое за свои границы, поэтому все РЭС зоны видны одновременно. Минимальная высота колонки совпадает с высотой чипа PsItem: min-h-[48px] до 768px и min-h-[70px] на десктопе; название РЭС полностью помещается внутрь колонки. */
 export const ResColumn = ({
   res,
   psList,
@@ -24,10 +24,17 @@ export const ResColumn = ({
 }: Props) => {
   const isMobile = useIsMobile()
 
+  /**
+   * Верные подстанции этого РЭС — как множество id: сравнение по id, а не
+   * по ссылке на объект, поэтому проверка не ломается на дубликатах.
+   */
+  const answerIds = new Set(answers.map((ps) => ps.id))
+
+  /** В колонке лежит весь набор ПС этого РЭС и ничего лишнего. */
   const matches =
-    !!psList.length &&
+    psList.length > 0 &&
     psList.length === answers.length &&
-    psList.every((ps) => answers.includes(ps))
+    psList.every((ps) => answerIds.has(ps.id))
 
   /** В колонке лежит ПС из чужого РЭС (до 768px это видно только по цвету колонки). */
   const hasForeign = psList.some((ps) => ps.resId !== res.id)
@@ -52,19 +59,28 @@ export const ResColumn = ({
       {!isMobile && (
         <Droppable
           id={String(res.id)}
-          className={'grow p-1 rounded-lg bg-white md:min-h-[78px]'}
+          className="grow p-1 rounded-lg bg-white md:min-h-[78px]"
         >
-          <div className="flex flex-wrap justify-center gap-1 rounded-lg">
-            {psList.map((ps) => (
-              <PsItem
-                key={ps.id}
-                ps={ps}
-                variant={ps.resId === res.id ? 'success' : 'danger'}
-                active={ps.id === activePsId}
-                onShowHint={onShowHint}
-                className={psItemCompactClass}
-              />
-            ))}
+          <div className="flex h-full flex-wrap content-center justify-center gap-1 rounded-lg">
+            {/* Пустое РЭС: подсказка занимает всю ширину зоны дропа и центрируется.
+                text-slate-400 задан явно — иначе белый текст контейнера GameBoard
+                не читался бы на белом фоне зоны. */}
+            {psList.length === 0 ? (
+              <p className="w-full px-1 py-2 text-center text-xs text-slate-400 md:text-sm">
+                Перетащите сюда нужные ПС
+              </p>
+            ) : (
+              psList.map((ps) => (
+                <PsItem
+                  key={ps.id}
+                  ps={ps}
+                  variant={ps.resId === res.id ? 'success' : 'danger'}
+                  active={ps.id === activePsId}
+                  onShowHint={onShowHint}
+                  className={psItemCompactClass}
+                />
+              ))
+            )}
           </div>
         </Droppable>
       )}
