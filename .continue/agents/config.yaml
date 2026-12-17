@@ -11,9 +11,9 @@ models:
   # Модель DeepSeek через локальный прокси FreeDeepseekAPI
   - name: DeepSeek (Local Proxy)
     provider: openai
-    model: deepseek-reasoner  # Имя модели, которое принимает прокси[reference:3]
-    apiBase: http://localhost:9655/v1/  # Базовый URL прокси-сервера[reference:4]
-    apiKey: dummy-key  # Прокси по умолчанию не требует авторизации[reference:5], можно указать любое значение
+    model: deepseek-reasoner # Имя модели, которое принимает прокси[reference:3]
+    apiBase: http://localhost:9655/v1/ # Базовый URL прокси-сервера[reference:4]
+    apiKey: dummy-key # Прокси по умолчанию не требует авторизации[reference:5], можно указать любое значение
     roles:
       - chat
       - edit
@@ -99,7 +99,6 @@ models:
   # - uses: anthropic/claude-4-sonnet
   #   with:
   #     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-
 # MCP-серверы пока можно оставить без изменений
 # mcpServers:
 #  - uses: anthropic/memory-mcp
