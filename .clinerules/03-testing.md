@@ -1,8 +1,9 @@
-# Testing
+# Тестирование
 
-- Unit tests for every utility function and custom hook.
-- Component tests with React Testing Library.
-- Test behavior, not implementation. Use accessible queries.
-- Co-locate tests: `Component.test.tsx` next to `Component.tsx`.
-- Test loading, error, and empty states.
-- Avoid snapshot tests for logic.
+- Юнит-тесты для каждой утилиты и кастомного хука.
+- Компонентные тесты — через React Testing Library.
+- Тестируй поведение, а не реализацию. Используй доступные запросы (accessible queries).
+- Тесты лежат рядом с кодом: `Component.test.tsx` рядом с `Component.tsx`.
+- Покрывай состояния загрузки, ошибки и пустого результата.
+- Избегай snapshot-тестов для логики.
+- Комментарии в тестах (если нужны) — на русском языке.

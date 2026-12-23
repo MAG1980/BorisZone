@@ -1,22 +1,19 @@
-# Architecture
+# Архитектура
 
-## Folder Structure
+## Структура папок
+- `src/components/` — переиспользуемые UI-компоненты (папки в PascalCase).
+- `src/hooks/` — кастомные хуки (`use{Name}.ts`).
+- `src/services/` — API-слой; все вызовы только через `apiClient`.
+- `src/utils/` — чистые утилиты.
+- `src/types/` — общие TypeScript-типы.
 
-- `src/components/` — reusable UI components (PascalCase folders)
-- `src/hooks/` — custom hooks (`use{Name}.ts`)
-- `src/services/` — API layer, all calls through `apiClient`
-- `src/utils/` — pure utility functions
-- `src/types/` — shared TypeScript types
+## Управление состоянием
+- Серверное состояние → TanStack Query.
+- Клиентское состояние → Zustand или `useState`.
+- Состояние форм → React Hook Form + Zod.
+- Состояние URL → `useSearchParams`.
 
-## State Management
-
-- Server state → TanStack Query.
-- Client state → Zustand or `useState`.
-- Form state → React Hook Form + Zod.
-- URL state → `useSearchParams`.
-
-## API Layer
-
-- Never use `fetch` directly. Use the provided Axios instance.
-- All API calls go through `services/api.ts`.
-- Error handling: catch errors and display toast via `useToast`.
+## API-слой
+- Никогда не используй `fetch` напрямую. Только предоставленный экземпляр Axios.
+- Все API-вызовы идут через `services/api.ts`.
+- Ошибки перехватывай и показывай toast через `useToast`.
