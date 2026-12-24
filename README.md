@@ -31,7 +31,8 @@ npm run dev
 src/
 ├── App.tsx               # игровая логика
 ├── components/           # PsItem, Droppable, ui-компоненты
-├── data/                 # psDb.ts (подстанции), resList.ts (РЭС), types
+├── data/                 # psDb.ts (подстанции), resList.ts (РЭС),
+│                         #   vlDb.ts (линии электропередач), zonesList.ts, types
 └── lib/                  # утилита cn()
 ```
 

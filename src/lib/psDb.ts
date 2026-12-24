@@ -2,24 +2,27 @@ import type { Ps } from '@/data/types/ps'
 import type { PsList } from '@/data/types/psList'
 import type { Res, ResList } from '@/data/types/res'
 import type { Zone, ZoneList } from '@/data/types/zone'
+import type { Vl, VlList } from '@/data/types/vl'
 import { psDb as seed } from '@/data/psDb'
 import { resList as seedRes } from '@/data/resList'
+import { vlDb as seedVl } from '@/data/vlDb'
 import { zonesList as seedZones, DEFAULT_ZONE_ID } from '@/data/zonesList'
 
 const DB_NAME = 'boriszone'
-const DB_VERSION = 4
+const DB_VERSION = 5
 const STORE = 'ps'
 const RES_STORE = 'res'
 const ZONE_STORE = 'zones'
+const VL_STORE = 'vls'
 const META_STORE = 'meta'
 
 /**
  * Версия сид-данных. Увеличивайте при изменении data/psDb.ts,
- * data/resList.ts или data/zonesList.ts — тогда база автоматически
- * перезальётся новыми данными при следующем запуске (правки
- * пользователя будут потеряны — это ожидаемо для смены сида).
+ * data/resList.ts, data/vlDb.ts или data/zonesList.ts — тогда база
+ * автоматически перезальётся новыми данными при следующем запуске
+ * (правки пользователя будут потеряны — это ожидаемо для смены сида).
  */
-const SEED_VERSION = 2
+const SEED_VERSION = 3
 const META_SEED = 'seedVersion'
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -43,6 +46,10 @@ const openDb = (): Promise<IDBDatabase> => {
       // Отдельная таблица для зон.
       if (!db.objectStoreNames.contains(ZONE_STORE)) {
         db.createObjectStore(ZONE_STORE, { keyPath: 'id' })
+      }
+      // Отдельная таблица для линий электропередач (ВЛ).
+      if (!db.objectStoreNames.contains(VL_STORE)) {
+        db.createObjectStore(VL_STORE, { keyPath: 'id' })
       }
       // Служебная таблица (версия сида и пр.).
       if (!db.objectStoreNames.contains(META_STORE)) {
@@ -161,6 +168,8 @@ const ensureSeeded = async (db: IDBDatabase): Promise<void> => {
   await writeAll(db, RES_STORE, seedRes)
   await clearStore(db, ZONE_STORE)
   await writeAll(db, ZONE_STORE, seedZones)
+  await clearStore(db, VL_STORE)
+  await writeAll(db, VL_STORE, seedVl)
   await setMeta(db, META_SEED, SEED_VERSION)
 }
 
@@ -254,11 +263,34 @@ export const resetZonesDb = async (): Promise<ZoneList> => {
   return seedZones
 }
 
-/** Сбрасывает базу подстанций, таблицу РЭС и зоны к исходным данным. */
+/**
+ * Возвращает список линий электропередач (ВЛ) из IndexedDB.
+ * Сид-данные заливаются автоматически (см. ensureSeeded).
+ */
+export const getVlList = async (): Promise<VlList> => {
+  const db = await getDb()
+  return readAll<Vl>(db, VL_STORE)
+}
+
+/** Полностью перезаписывает таблицу ВЛ. */
+export const saveVlList = async (list: VlList): Promise<void> => {
+  const db = await getDb()
+  await clearStore(db, VL_STORE)
+  await writeAll(db, VL_STORE, list)
+}
+
+/** Сбрасывает таблицу ВЛ к исходным (сид) данным. */
+export const resetVlDb = async (): Promise<VlList> => {
+  await saveVlList(seedVl)
+  return seedVl
+}
+
+/** Сбрасывает базу подстанций, таблицы РЭС, ВЛ и зоны к исходным данным. */
 export const resetPsDb = async (): Promise<PsList> => {
   await savePsList(seed)
   await resetResDb()
   await resetZonesDb()
+  await resetVlDb()
   return seed
 }
 
