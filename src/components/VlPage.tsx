@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { usePsDb } from '@/lib/usePsDb'
+import { actionBtnClass } from '@/lib/uiClasses'
 import {
   DEFAULT_VL_FILTER,
   createVlLookup,
@@ -10,6 +11,7 @@ import {
 } from '@/lib/vl'
 import { VlCard } from './VlCard.tsx'
 import { VlFilters } from './VlFilters.tsx'
+import { VlEditor } from './VlEditor.tsx'
 
 /** Плитка статистики: значение, подпись и необязательная деталь. */
 interface StatCard {
@@ -23,8 +25,9 @@ interface StatCard {
  * фильтры и карточки линий с мини-схемой «начало — конец» и отпайками.
  */
 export const VlPage = () => {
-  const { psDb, resList, zonesList, vlDb, loading, error } = usePsDb()
+  const { psDb, resList, zonesList, vlDb, loading, error, setVlDb } = usePsDb()
   const [filter, setFilter] = useState<VlFilter>(DEFAULT_VL_FILTER)
+  const [editorOpen, setEditorOpen] = useState(false)
 
   /** Индекс ПС и РЭС для разрешения внешних ключей ВЛ. */
   const lookup = useMemo(() => createVlLookup(psDb, resList), [psDb, resList])
@@ -90,14 +93,23 @@ export const VlPage = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-left">
-      <header className="shrink-0">
-        <h1 className="text-2xl font-bold text-white">
-          Линии электропередач (ВЛ)
-        </h1>
-        <p className="text-sm text-slate-400">
-          Визуализация таблицы vlDb: начало и конец линии, отпайки и привязка к
-          подстанциям.
-        </p>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold text-white">
+            Линии электропередач (ВЛ)
+          </h1>
+          <p className="text-sm text-slate-400">
+            Визуализация таблицы vlDb: начало и конец линии, отпайки и привязка
+            к подстанциям.
+          </p>
+        </div>
+        <button
+          type="button"
+          className={actionBtnClass}
+          onClick={() => setEditorOpen(true)}
+        >
+          Редактировать ВЛ
+        </button>
       </header>
 
       <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -148,6 +160,16 @@ export const VlPage = () => {
           )}
         </div>
       </div>
+
+      {editorOpen && (
+        <VlEditor
+          initialList={vlDb}
+          psList={psDb}
+          resList={resList}
+          onSaved={setVlDb}
+          onClose={() => setEditorOpen(false)}
+        />
+      )}
     </div>
   )
 }
