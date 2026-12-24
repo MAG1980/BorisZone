@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 interface Props {
   vl: Vl
   lookup: VlLookup
+  /** Клик по ПС (начало, конец или отпайка) — показать её отходящие ВЛ. */
+  onPsClick?: (psId: number) => void
 }
 
 /** Цвета бейджа класса напряжения. */
@@ -27,19 +29,18 @@ interface PsNodeProps {
   psId: number | null
   lookup: VlLookup
   tone: keyof typeof nodeTone
+  onPsClick?: (psId: number) => void
 }
 
 /** Узел схемы — подстанция с ролью (начало/конец) и названием РЭС. */
-const PsNode = ({ role, psId, lookup, tone }: PsNodeProps) => {
+const PsNode = ({ role, psId, lookup, tone, onPsClick }: PsNodeProps) => {
   const resName = lookup.psResName(psId)
-
-  return (
-    <div
-      className={cn(
-        'min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left ring-1',
-        nodeTone[tone]
-      )}
-    >
+  const className = cn(
+    'min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left ring-1',
+    nodeTone[tone]
+  )
+  const content = (
+    <>
       <div className="text-[10px] font-semibold uppercase tracking-wide opacity-70">
         {role}
       </div>
@@ -51,8 +52,26 @@ const PsNode = ({ role, psId, lookup, tone }: PsNodeProps) => {
           {resName}
         </div>
       )}
-    </div>
+    </>
   )
+
+  if (onPsClick && psId !== null) {
+    return (
+      <button
+        type="button"
+        onClick={() => onPsClick(psId)}
+        title="Показать ПС и отходящие ВЛ"
+        className={cn(
+          className,
+          'cursor-pointer transition hover:ring-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400'
+        )}
+      >
+        {content}
+      </button>
+    )
+  }
+
+  return <div className={className}>{content}</div>
 }
 
 /** Соединительная линия между началом и концом; точка — если есть отпайки. */
@@ -67,7 +86,7 @@ const Connector = ({ withBranch }: { withBranch: boolean }) => (
 )
 
 /** Карточка ВЛ: название, бейджи и мини-схема «начало — конец» с отпайками. */
-export const VlCard = ({ vl, lookup }: Props) => {
+export const VlCard = ({ vl, lookup, onPsClick }: Props) => {
   const voltage = getVlVoltage(vl.name)
   const kind = getVlKind(vl.name)
   const linked = vl.startPsId !== null && vl.endPsId !== null
@@ -110,9 +129,16 @@ export const VlCard = ({ vl, lookup }: Props) => {
               psId={vl.startPsId}
               lookup={lookup}
               tone="start"
+              onPsClick={onPsClick}
             />
             <Connector withBranch={vl.branchPsIds.length > 0} />
-            <PsNode role="Конец" psId={vl.endPsId} lookup={lookup} tone="end" />
+            <PsNode
+              role="Конец"
+              psId={vl.endPsId}
+              lookup={lookup}
+              tone="end"
+              onPsClick={onPsClick}
+            />
           </div>
         ) : (
           <p className="rounded-lg bg-slate-900/40 px-2 py-1.5 text-left text-xs text-slate-400 ring-1 ring-white/5">
@@ -126,15 +152,30 @@ export const VlCard = ({ vl, lookup }: Props) => {
             <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-300/80">
               Отпайки:
             </span>
-            {vl.branchPsIds.map((psId) => (
-              <span
-                key={psId}
-                title={lookup.psResName(psId) || undefined}
-                className="rounded-md bg-amber-500/15 px-2 py-0.5 text-left text-[11px] font-medium text-amber-100 ring-1 ring-amber-400/30"
-              >
-                {lookup.psName(psId)}
-              </span>
-            ))}
+            {vl.branchPsIds.map((psId) => {
+              const chipClass =
+                'rounded-md bg-amber-500/15 px-2 py-0.5 text-left text-[11px] font-medium text-amber-100 ring-1 ring-amber-400/30'
+              const title = lookup.psResName(psId) || undefined
+
+              return onPsClick ? (
+                <button
+                  key={psId}
+                  type="button"
+                  onClick={() => onPsClick(psId)}
+                  title="Показать ПС и отходящие ВЛ"
+                  className={cn(
+                    chipClass,
+                    'cursor-pointer transition hover:ring-amber-300 focus:outline-none focus:ring-2 focus:ring-blue-400'
+                  )}
+                >
+                  {lookup.psName(psId)}
+                </button>
+              ) : (
+                <span key={psId} title={title} className={chipClass}>
+                  {lookup.psName(psId)}
+                </span>
+              )
+            })}
           </div>
         )}
       </div>

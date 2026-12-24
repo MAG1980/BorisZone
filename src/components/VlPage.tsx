@@ -12,6 +12,7 @@ import {
 import { VlCard } from './VlCard.tsx'
 import { VlFilters } from './VlFilters.tsx'
 import { VlEditor } from './VlEditor.tsx'
+import { PsVlDialog } from './PsVlDialog.tsx'
 
 /** Плитка статистики: значение, подпись и необязательная деталь. */
 interface StatCard {
@@ -28,6 +29,8 @@ export const VlPage = () => {
   const { psDb, resList, zonesList, vlDb, loading, error, setVlDb } = usePsDb()
   const [filter, setFilter] = useState<VlFilter>(DEFAULT_VL_FILTER)
   const [editorOpen, setEditorOpen] = useState(false)
+  /** ПС, для которой открыто окно «ПС и отходящие ВЛ». */
+  const [selectedPsId, setSelectedPsId] = useState<number | null>(null)
 
   /** Индекс ПС и РЭС для разрешения внешних ключей ВЛ. */
   const lookup = useMemo(() => createVlLookup(psDb, resList), [psDb, resList])
@@ -42,6 +45,11 @@ export const VlPage = () => {
   )
 
   const filterActive = isVlFilterActive(filter)
+
+  const selectedPs =
+    selectedPsId === null
+      ? null
+      : (psDb.find((ps) => ps.id === selectedPsId) ?? null)
 
   /** Обновляет одно или несколько полей фильтра. */
   const updateFilter = (patch: Partial<VlFilter>) =>
@@ -100,7 +108,8 @@ export const VlPage = () => {
           </h1>
           <p className="text-sm text-slate-400">
             Визуализация таблицы vlDb: начало и конец линии, отпайки и привязка
-            к подстанциям.
+            к подстанциям. Нажмите на ПС в карточке, чтобы увидеть её отходящие
+            ВЛ.
           </p>
         </div>
         <button
@@ -148,7 +157,12 @@ export const VlPage = () => {
           {visibleList.length > 0 ? (
             <div className="grid gap-3 lg:grid-cols-2">
               {visibleList.map((vl) => (
-                <VlCard key={vl.id} vl={vl} lookup={lookup} />
+                <VlCard
+                  key={vl.id}
+                  vl={vl}
+                  lookup={lookup}
+                  onPsClick={setSelectedPsId}
+                />
               ))}
             </div>
           ) : (
@@ -168,6 +182,15 @@ export const VlPage = () => {
           resList={resList}
           onSaved={setVlDb}
           onClose={() => setEditorOpen(false)}
+        />
+      )}
+
+      {selectedPs && (
+        <PsVlDialog
+          ps={selectedPs}
+          vlList={vlDb}
+          lookup={lookup}
+          onClose={() => setSelectedPsId(null)}
         />
       )}
     </div>
