@@ -28,7 +28,7 @@ export const PsVlDialog = ({ ps, vlList, lookup, onClose }: Props) => {
       aria-label={`ПС ${ps.name} и отходящие ВЛ`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
     >
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-slate-800 text-left shadow-xl">
+      <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-slate-800 text-left shadow-xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-600 p-4">
           <h2 className="text-xl font-bold text-white">ПС и отходящие ВЛ</h2>
           <button

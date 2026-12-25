@@ -2,33 +2,9 @@ import { useMemo, type ReactNode } from 'react'
 import type { Ps } from '@/data/types/ps'
 import type { VlList } from '@/data/types/vl'
 import type { VlLookup } from '@/lib/vl'
-import { getVlKind, getVlVoltage } from '@/lib/vl'
-import { countPsVlRoles, getPsVlLinks, type PsVlRole } from '@/lib/psVl'
+import { countPsVlRoles, getPsVlLinks } from '@/lib/psVl'
 import { cn } from '@/lib/utils'
-
-/** Подписи и цвета бейджей ролей ПС в линии. */
-const roleMeta: Record<PsVlRole, { label: string; className: string }> = {
-  start: {
-    label: 'Начало',
-    className: 'bg-cyan-500/20 text-cyan-200 ring-cyan-400/30',
-  },
-  end: {
-    label: 'Конец',
-    className: 'bg-violet-500/20 text-violet-200 ring-violet-400/30',
-  },
-  branch: {
-    label: 'Отпайка',
-    className: 'bg-amber-500/15 text-amber-200 ring-amber-400/30',
-  },
-}
-
-/** Цвета бейджа класса напряжения. */
-const voltageClass = (voltage: number | null): string => {
-  if (voltage === 110) return 'bg-cyan-500/20 text-cyan-200 ring-cyan-400/30'
-  if (voltage === 35)
-    return 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/30'
-  return 'bg-slate-700 text-slate-200 ring-white/10'
-}
+import { PsVlCanvas } from './PsVlCanvas.tsx'
 
 /** Бейдж-плашка для компактной метаинформации. */
 const Badge = ({
@@ -95,41 +71,9 @@ export const PsVlCard = ({ ps, vlList, lookup }: Props) => {
           У этой подстанции нет привязанных ВЛ.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {links.map(({ vl, roles }) => {
-            const voltage = getVlVoltage(vl.name)
-            const kind = getVlKind(vl.name)
-            return (
-              <li
-                key={vl.id}
-                className="rounded-xl bg-slate-800/60 p-3 text-left shadow ring-1 ring-white/10"
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {roles.map((role) => (
-                    <Badge key={role} className={roleMeta[role].className}>
-                      {roleMeta[role].label}
-                    </Badge>
-                  ))}
-                  <Badge className={voltageClass(voltage)}>
-                    {voltage === null ? 'кВ не указано' : `${voltage} кВ`}
-                  </Badge>
-                  <Badge className="bg-slate-700 text-slate-200 ring-white/10">
-                    {kind}
-                  </Badge>
-                  <span className="ml-auto text-[11px] font-semibold text-slate-500">
-                    #{vl.id}
-                  </span>
-                </div>
-                <div className="mt-1.5 break-words text-xs font-semibold leading-snug text-white">
-                  {vl.name}
-                </div>
-                <div className="mt-1 break-words text-[11px] text-slate-400">
-                  {lookup.psName(vl.startPsId)} — {lookup.psName(vl.endPsId)}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="rounded-xl bg-slate-800/60 p-2 shadow ring-1 ring-white/10">
+          <PsVlCanvas ps={ps} vlList={vlList} lookup={lookup} />
+        </div>
       )}
     </div>
   )
